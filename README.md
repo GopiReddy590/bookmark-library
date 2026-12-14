@@ -1,5 +1,11 @@
 # Little Library
 
+Live website: https://gopireddy590.github.io/bookmark-library/
+
+Repository: https://github.com/GopiReddy590/bookmark-library
+
+GitHub Pages publishes the `main` branch from `/(root)`. New pushes to `main` automatically update the site. Set Supabase Authentication → URL Configuration → Site URL to the live website URL above. Admin login is available at https://gopireddy590.github.io/bookmark-library/login.html.
+
 A responsive, public bookmark collection with a private curator workspace. Plain HTML, CSS and JavaScript; Supabase provides the database, authentication and authorization. No build step or backend server is required. Includes a clearly labeled, read-only sample collection until Supabase is configured.
 
 ## Run locally
