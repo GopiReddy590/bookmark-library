@@ -1,0 +1,14 @@
+{
+  "name": "little-bookmark-library",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A buildless, public bookmark library with Supabase admin management",
+  "scripts": {
+    "start": "node tests/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

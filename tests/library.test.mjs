@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {safeURL,escapeHTML,descendantIds,folderPath,filterBookmarks} from '../js/utils.js';
+import {loadLibrary,configured,isAdmin} from '../js/supabase.js';
+const folders=[{id:'a',parent_id:null,name:'Frontend'},{id:'b',parent_id:'a',name:'CSS'},{id:'c',parent_id:'b',name:'Layouts'},{id:'d',parent_id:null,name:'Backend'}];
+const data={folders,bookmarks:[{id:'1',title:'Grid',url:'https://grid.dev',description:'Learn CSS',category_id:'dev',folder_id:'c',favorite:true,created_at:'2026-01-01'},{id:'2',title:'API',url:'https://api.dev',description:'Server tools',category_id:'dev',folder_id:'d',favorite:false,created_at:'2026-02-01'},{id:'3',title:'Art',url:'https://art.dev',description:'Fresh inspiration',category_id:'design',folder_id:null,favorite:true,created_at:'2026-03-01'}]};
+const state={search:'',category:'',folder:'',tab:'all',sort:'newest'};
+test('URLs reject executable and non-web schemes',()=>{for(const url of ['javascript:alert(1)','data:text/html,bad','ftp://foo','not a url'])assert.equal(safeURL(url),null);assert.equal(safeURL('https://example.com'),'https://example.com/');});
+test('untrusted content is escaped for HTML and attributes',()=>{assert.equal(escapeHTML('<a x="\'">&'), '&lt;a x=&quot;&#39;&quot;&gt;&amp;');});
+test('nested folder traversal includes every descendant and terminates on cycles',()=>{assert.deepEqual([...descendantIds(folders,'a')],['a','b','c']);assert.equal(folderPath(folders,'c'),'Frontend / CSS / Layouts');assert.equal(descendantIds([{id:'a',parent_id:'b'},{id:'b',parent_id:'a'}],'a').size,2);});
+test('search matches titles, descriptions, URLs, case-insensitively',()=>{for(const search of ['GRID','css','grid.dev'])assert.equal(filterBookmarks(data,{...state,search})[0].id,'1');assert.equal(filterBookmarks(data,{...state,search:'missing'}).length,0);});
+test('filters compose and include nested folders',()=>{assert.deepEqual(filterBookmarks(data,{...state,category:'dev',folder:'a',tab:'favorites'}).map(x=>x.id),['1']);assert.equal(filterBookmarks(data,{...state,category:'design',folder:'a'}).length,0);});
+test('sorting and recent view preserve the source dataset',()=>{assert.deepEqual(filterBookmarks(data,{...state,sort:'alpha'}).map(x=>x.title),['API','Art','Grid']);assert.deepEqual(filterBookmarks(data,{...state,sort:'oldest'}).map(x=>x.id),['1','2','3']);assert.deepEqual(filterBookmarks(data,{...state,tab:'recent',sort:'alpha'}).map(x=>x.id),['3','2','1']);assert.equal(data.bookmarks[0].id,'1');});
+test('unconfigured preview loads isolated sample records and grants no admin access',async t=>{if(configured)return t.skip('Live configuration is present');const first=await loadLibrary();assert.equal(first.bookmarks.length,12);first.bookmarks.length=0;assert.equal((await loadLibrary()).bookmarks.length,12);assert.equal(await isAdmin(),false);});
